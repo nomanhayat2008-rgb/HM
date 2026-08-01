@@ -43,12 +43,16 @@
         <input class="r-input" type="number" name="loan" placeholder="قرض" value="{{ patient.loan }}"><br>
         <input class="r-input" type="number" name="p_number" placeholder="شمار نخسه" value="{{ patient.p_number }}"><br>
         <select class='r-input' name="u_s">
-            <option>50</option>
-            <option>200</option>
+            <option {% if patient.u_s == 0 %}selected{% endif %}>0</option>
+            <option {% if patient.u_s == 50 %}selected{% endif %}>50</option>
+            <option {% if patient.u_s == 50 %}selected{% endif %}>100</option>
+            <option {% if patient.u_s == 200 %}selected{% endif %}>200</option>
         </select><br>
         <select class='r-input' name="iv_c">
-            <option>50</option>
-            <option>70</option>
+            <option {% if patient.u_s == 0 %}selected{% endif %}>0</option>
+            <option {% if patient.u_s == 50 %}selected{% endif %}>50</option>
+            <option {% if patient.u_s == 200 %}selected{% endif %}>70</option>
+        </select><br>
         </select><br>
         <label class="font-big">Neb:</label><input class="check-box" type="checkbox" name="neb"
                                                    value=1 {{ 'checked' if patient.neb == 'yas' }}><br>

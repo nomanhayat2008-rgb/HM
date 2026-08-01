@@ -5,21 +5,27 @@ from blueprint.doctor import app as doctor
 from blueprint.registrar import app as registrar
 from blueprint.medicine import app as medicine
 from blueprint.manzor import app as manzor
+from blueprint.Business_Manager import app as Business_Manager
 import config
 from extention import db, socketio
 from flask_migrate import Migrate
 import os
+from extention import mail
+
+
 
 app = Flask(__name__)
 
-# Config
+app.config.from_object(config)
 app.config["SQLALCHEMY_DATABASE_URI"] = config.SQLALCHEMY_DATABASE_URI
 app.config["SECRET_KEY"] = config.SECRET_KEY
 
 # Init extensions
 csrf = CSRFProtect(app)
 db.init_app(app)
-socketio.init_app(app, cors_allowed_origins="*")  # مهم برای دسترسی همه کلاینت‌ها
+mail.init_app(app)
+socketio.init_app(app, cors_allowed_origins="*")
+
 
 migrate = Migrate(app, db)
 
@@ -29,6 +35,7 @@ app.register_blueprint(doctor)
 app.register_blueprint(registrar)
 app.register_blueprint(medicine)
 app.register_blueprint(manzor)
+app.register_blueprint(Business_Manager)
 
 UPLOAD_FOLDER = "static/uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)

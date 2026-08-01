@@ -14,3 +14,11 @@ def parse_int(value):
                 return int(value)
             else:
                 return value
+
+MAIL_SERVER = "smtp.gmail.com"
+MAIL_PORT = 587
+MAIL_USE_TLS = True
+MAIL_USE_SSL = False
+
+MAIL_USERNAME = "nomanhayat2008@gmail.com"
+MAIL_PASSWORD = "kudk amis csuu mrzb"

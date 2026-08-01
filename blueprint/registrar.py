@@ -31,7 +31,9 @@ def before_request():
             'static'
     )
     ):
-        abort(403)
+        flash('You do not have access to this page, please login', 'error')
+    
+    return render_template('registrar/login.html')
 
 
 # =========================

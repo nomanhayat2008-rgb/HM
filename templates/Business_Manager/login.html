@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block header %}  <title>login</title>
+        
+{% endblock %}
+
+{% block body %}<!DOCTYPE html>
+   
+    <section class="login glass d">
+    <!-- دکمه‌های تب (بخش انتخاب) -->
+    <div>
+        <button id="loginTab" class="tab-btn active-btn btlr glass_bt" onclick="switchForm('login')">login</button>
+        <button id="signupTab" class="tab-btn btrr glass_bt" onclick="switchForm('signup')">sign up</button>
+    </div>
+
+    <!-- فرم لاگین -->
+    <div id="loginForm" class="form-box active-form">
+        <form method="POST" action="{{ url_for('Business_Manager.Business_Manager_login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="login" value="1">
+
+            <div class="form-group">
+                <label>User Name</label>
+                <input class="login-input"
+                    type="text"
+                    name="Business_Manager_name"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input class="login-input"
+                    type="email"
+                    name="Business_Manager_email"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input class="login-input"
+                    type="password"
+                    name="password"
+                    required>
+            </div>
+
+            <button class="bbr" type="submit">
+                Login
+            </button>
+
+        </form>
+    </div>
+
+        <!-- فرم ساین‌آپ -->
+        
+    <div id="signupForm" class="form-box">
+
+        <form method="POST"
+            action="{{ url_for('Business_Manager.Business_Manager_login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input class="login-input"
+                    type="text"
+                    name="Business_Manager_name"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input class="login-input"
+                    type="email"
+                    name="Business_Manager_email"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input class="login-input"
+                    type="password"
+                    name="password"
+                    minlength="8"
+                    required>
+            </div>
+
+            <button class="bbr" type="submit">
+                Sign Up
+            </button>
+
+        </form>
+
+    </div>
+</section>
+    <script>
+        function switchForm(type) {
+            // ۱. تغییر تایتل مرورگر
+            if (type === 'login') {
+                document.title = "login";
+            } else if (type === 'signup') {
+                document.title = "sign up";
+            }
+
+            // ۲. مدیریت نمایش فرم‌ها
+            document.getElementById('loginForm').classList.remove('active-form');
+            document.getElementById('signupForm').classList.remove('active-form');
+            document.getElementById(type + 'Form').classList.add('active-form');
+
+            // ۳. تغییر استایل دکمه فعال
+            document.getElementById('loginTab').classList.remove('active-btn');
+            document.getElementById('signupTab').classList.remove('active-btn');
+            document.getElementById(type + 'Tab').classList.add('active-btn');
+        }
+
+        
+    </script>
+{% endblock %}

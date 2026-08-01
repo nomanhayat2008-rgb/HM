@@ -13,11 +13,11 @@
     {% block header %}{% endblock %}
 </head>
 <body>
-<header id="mainHeader" class="fixed-header">
+<header id="mainHeader" class="fixed-header glass">
     <div class='more'>
-        <button class="button" id="menuBtn">...</button>
-        <div id="headerContent">
-            <button class="button">
+        <button class="button glass_bt" id="menuBtn">...</button>
+        <div id="headerContent" class="">
+            <button class="button glass_bt">
                 <span class="button__text">
                     {% if session.get('doctor_login') %}
                         <a href="/doctor/page">DP</a>
@@ -26,7 +26,7 @@
                     {% endif %}
                 </span>
             </button>
-            <button class="button">
+            <button class="button glass_bt">
                 <span class="button__text">
                     {% if session.get('registrar_login') %}
                         <a href="/registrar/page">RP</a>
@@ -35,10 +35,12 @@
                     {% endif %}
                 </span>
             </button>
-            <button class="button"><span class="button__text"><a href="/medicine/page">صفحه دوا</a></span></button>
-            <button class="button"><span class="button__text"><a href="/manzor_p/page">صفحه دوا منظور</a></span></button>
-            <button class="button"><span class="button__text"><a href="/chart">چارت</a></span></button>
-            <button class="button"><span class="button__text"><a href="/registrar/e_money">مصرف</a></span></button>
+            <button class="button glass_bt"><span class="button__text"><a href="/medicine/page">صفحه دوا</a></span></button>
+            <button class="button glass_bt"><span class="button__text"><a href="/manzor_p/page">صفحه دوا منظور</a></span></button>
+            <button class="button glass_bt"><span class="button__text"><a href="/chart">چارت</a></span></button>
+            <button class="button glass_bt"><span class="button__text"><a href="/registrar/e_money">مصرف</a></span></button>
+            <button class="button glass_bt"><span class="button__text"><a href="/Business_Manager/login">BM</a></span></button>
+            
         </div>
     </div>
 </header>

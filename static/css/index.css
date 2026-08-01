@@ -14,6 +14,13 @@ body {
     border: 1px solid rgba(30, 135, 255, 0.2);
 }
 
+
+.glass_bt {
+    background: rgb(0 47 184 / 27%) !important; /* رنگ شفاف */
+    backdrop-filter: blur(10px)!important;          /* تار کردن پشت */
+    -webkit-backdrop-filter: blur(10px)!important;  /* برای Safari */
+}
+
 body > section > a {
     padding: 5px;
     width: 100%;
@@ -244,18 +251,11 @@ a {
     line-height: 1;
     cursor: pointer;
     padding: 0.75em 1.25em 0.75em 1em;
-    border: 1px solid transparent;
-    font-weight: 700;
-    border-radius: 2em;
-    font-size: 1rem;
+    border-radius: 5px;
     box-shadow: 0 0.7em 1.5em -0.5em hsl(210, 100%, 27%);
     transition: transform 0.3s;
-
-    background: transparent linear-gradient(
-            90deg,
-            rgb(0, 69, 140) 0%,
-            rgb(12, 130, 238) 100%
-    );
+    background: transparent linear-gradient(90deg, rgb(0, 69, 140) 0%, rgb(12, 130, 238) 100%);
+    margin: 0px -4px 0px 0px;
 }
 
 .button__icon {
@@ -481,4 +481,34 @@ a {
 }
 .n_w {
     width: fit-content !important;
+}
+.tab-btn { padding: 10px 20px; 
+    font-size: 16px; cursor: pointer;  
+    border: 3px solid rgba(8, 70, 255, 0.27); 
+    background: rgba(8, 70, 255, 0.27) !important; /* رنگ شفاف */
+    backdrop-filter: blur(10px)!important;          /* تار کردن پشت */
+    -webkit-backdrop-filter: blur(10px)!important;  /* برای Safari */ }
+.active-btn { background: rgba(0, 21, 255, 0.546) !important; /* رنگ شفاف */ color: white;  }
+.form-box { display: none; margin-top: 20px; }
+.form-box.active-form { display: block; }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; }
+.form-group input { width: 100%; padding: 8px; box-sizing: border-box; }
+button[type="submit"] { width: 100%; padding: 10px; background: #28a745; color: white; border: none; cursor: pointer; }
+.d {
+    display: block;
+}
+.btrr {
+    border-top-right-radius: 10px;
+    width: 148px !important;
+    margin: -1.5px;
+}
+.btlr {
+    border-top-left-radius: 10px;
+    width: 148px !important;
+    margin: -1.5px;
+}
+.bbr {
+    border-bottom-right-radius: 10px;
+    border-bottom-left-radius: 10px;
 }
