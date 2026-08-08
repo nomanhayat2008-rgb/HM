@@ -24,7 +24,13 @@ from email_validator import (
 from flask_mail import Message
 from itsdangerous import URLSafeTimedSerializer
 from flask import current_app
-from extention import mail
+from extention import mail, db
+from model.Customer import Customer
+
+from model.CustomerVersion import CustomerVersion
+from utils.versioning import create_hash
+
+
 app = Blueprint("Business_Manager", __name__)
 def get_serializer():
     return URLSafeTimedSerializer(
@@ -192,7 +198,7 @@ def verify():
             flash("حساب تایید شد.", "success")
            
             return redirect(
-                url_for("Business_Manager.Business_Manager_page")
+                url_for("Business_Manager.Business_Manager_page",id=bm.id)
             )
 
         else:
@@ -205,5 +211,108 @@ def verify():
 
 @app.route("/Business_Manager/page", methods=["GET", "POST"])
 def Business_Manager_page():
-    return "sssss"
+    id = session.get("Business_Manager_login")
+    if id is None:
+            flash("ابتدا ثبت نام کنید.", "error")
+            return redirect(
+                url_for("Business_Manager.Business_Manager_login")
+            )
+    bm = Business_Manager.query.filter_by(
+           id=id
+       ).first()
+   
+    return render_template("Business_Manager/page.html",bm=bm)
+
+
+def create_customer_version(customer, admin_id):
+    
+    data = {
+        "name": customer.name,
+        "address": customer.address,
+        "number": customer.number
+    }
+
+    last_version = (
+        CustomerVersion.query
+        .filter_by(customer_id=customer.id)
+        .order_by(CustomerVersion.version_number.desc())
+        .first()
+    )
+
+    if last_version is None:
+        version_number = 1
+        previous_version_id = None
+        previous_hash = None
+
+    else:
+        version_number = last_version.version_number + 1
+        previous_version_id = last_version.id
+        previous_hash = last_version.current_hash
+
+    current_hash = create_hash(
+        data,
+        previous_hash
+    )
+
+    version = CustomerVersion(
+        customer_id=customer.id,
+        version_number=version_number,
+        data=data,
+        previous_version_id=previous_version_id,
+        previous_hash=previous_hash,
+        current_hash=current_hash,
+        created_by=admin_id
+    )
+
+    db.session.add(version)
+
+    customer.current_version = version_number
+
+    return version
+
+@app.route("/customer/<int:customer_id>/edit", methods=["POST"])
+def edit_customer(customer_id):
+
+    customer = Customer.query.get_or_404(customer_id)
+
+    customer.name = request.form.get("name")
+    customer.address = request.form.get("address")
+    customer.number = request.form.get("number")
+
+    admin_id = session["business_admin_id"]
+
+    create_customer_version(
+        customer,
+        admin_id
+    )
+
+    db.session.commit()
+
+    return redirect(
+        url_for("customer.show", customer_id=customer.id)
+    )
+def rollback_customer(customer, version_number, admin_id):
+
+    target_version = (
+        CustomerVersion.query
+        .filter_by(
+            customer_id=customer.id,
+            version_number=version_number
+        )
+        .first()
+    )
+
+    if target_version is None:
+        raise ValueError("Version پیدا نشد")
+
+    customer.name = target_version.data["name"]
+    customer.address = target_version.data["address"]
+    customer.number = target_version.data["number"]
+
+    new_version = create_customer_version(
+        customer,
+        admin_id
+    )
+
+    return new_version
 
