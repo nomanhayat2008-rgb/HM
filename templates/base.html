@@ -19,28 +19,21 @@
         <div id="headerContent" class="">
             <button class="button glass_bt">
                 <span class="button__text">
-                    {% if session.get('doctor_login') %}
-                        <a href="/doctor/page">DP</a>
+                    {% if session.get('Business_Manager_login') %}
+                        <a href="/Business_Manager/page">BM</a>
                     {% else %}
-                        <a href="/doctor/login">DP</a>
+                        <a href="/Business_Manager/login">BM</a>
                     {% endif %}
                 </span>
             </button>
             <button class="button glass_bt">
                 <span class="button__text">
-                    {% if session.get('registrar_login') %}
-                        <a href="/registrar/page">RP</a>
+                    {% if session.get('business_admin_id') %}
+                        <a href="/Business_Manager/admin_page">BA</a>
                     {% else %}
-                        <a href="/registrar/login">RP</a>
+                        <a href="/Business_Manager/admin_login">BA</a>
                     {% endif %}
                 </span>
-            </button>
-            <button class="button glass_bt"><span class="button__text"><a href="/medicine/page">صفحه دوا</a></span></button>
-            <button class="button glass_bt"><span class="button__text"><a href="/manzor_p/page">صفحه دوا منظور</a></span></button>
-            <button class="button glass_bt"><span class="button__text"><a href="/chart">چارت</a></span></button>
-            <button class="button glass_bt"><span class="button__text"><a href="/registrar/e_money">مصرف</a></span></button>
-            <button class="button glass_bt"><span class="button__text"><a href="/Business_Manager/login">BM</a></span></button>
-            
         </div>
     </div>
 </header>

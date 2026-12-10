@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block header %} 
+<title>Business_Manager_Page</title>
+{% endblock %}
+{% block body %}
+    <section class="login glass">
+        <form action="#" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input class="login-input" type="text" name="username" placeholder="username"><br>
+            <input class="login-input" type="email" name="email" placeholder="email"><br>
+            <input class="login-input" type="password" name="password" placeholder="password"><br>
+            <input value="ADD" class="login-input btm" type="submit">
+        </form>
+    </section>
+{% endblock %}

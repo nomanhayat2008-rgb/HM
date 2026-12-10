@@ -26,6 +26,7 @@ db.init_app(app)
 mail.init_app(app)
 socketio.init_app(app, cors_allowed_origins="*")
 
+import socket_events
 
 migrate = Migrate(app, db)
 

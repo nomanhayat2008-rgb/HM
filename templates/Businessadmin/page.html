@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block header %} 
+<title>Business_admin_page</title>
+{% endblock %}
+{% block body %}
+<h1>admin page</h1>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+    const socket = io();
+
+    socket.on("connect", function () {
+        console.log("Admin connected:", socket.id);
+        socket.emit("admin_online");
+    });
+</script>
+{% endblock %}

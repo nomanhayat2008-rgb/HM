@@ -21,22 +21,7 @@ body {
     -webkit-backdrop-filter: blur(10px)!important;  /* برای Safari */
 }
 
-body > section > a {
-    padding: 5px;
-    width: 100%;
-    max-width: 300px;
-    height: 300px;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    margin: 120px 50px 85px 200px;
-    border-radius: 25px;
-    background: linear-gradient(315deg, #68dfff, #57bbe6);
-    border: 3px solid #11557C;
-    text-decoration: None;
-    font-size: 38px;
-    color: #000000;
-}
+
 
 body > section > a:hover {
     background: linear-gradient(315deg, #0c82ee, #00458c);
@@ -286,6 +271,8 @@ a {
 #mainHeader.left {
     left: 45px;
     right: auto;
+    width: 35px;
+    height: 35px;
 }
 
 #headerContent {
@@ -295,7 +282,6 @@ a {
 /* دکمه سه نقطه */
 #menuBtn {
     cursor: pointer;
-    margin: 2px;
 }
 
 /* تنظیمات پایه */
@@ -511,4 +497,49 @@ button[type="submit"] { width: 100%; padding: 10px; background: #28a745; color: 
 .bbr {
     border-bottom-right-radius: 10px;
     border-bottom-left-radius: 10px;
+}
+.profile-box {
+    border: 3px solid #000000;
+    border-radius: 10px;
+    max-width: 350px;
+    width: fit-content;
+    height: fit-content;
+    font-size: 8px;
+    margin: 5px;
+    padding: 5px;
+}
+.profile-box > h2 {
+    border: 1px solid #001a47;
+    border-radius: inherit;
+    padding: 4px;
+
+}
+.button-box {
+    max-width: 350px;
+    width: fit-content;
+    height: fit-content;
+    font-size: 8px;
+    margin: 10px;
+    padding: 5px;
+}
+.button-box > a {
+    border: 1px solid #001a47;
+   
+}
+.BMP {
+    display: flex;
+}
+.adminlist {
+    border: 3px solid #000000;
+    border-radius: 10px;
+    max-width: 350px;
+    width: fit-content;
+    height: fit-content;
+    font-size: 8px;
+    margin: 5px;
+    padding: 5px;
+}
+.baricon {
+    max-width:11px;
+    max-height: 11px;
 }

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block header %} 
+<title>Business_admin_login</title>
+{% endblock %}
+{% block body %}
+    <section class="login glass">
+        <form action="#" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input class="login-input" type="number" name="m_id" value="{{ saved_m_id }}" placeholder="Business_Manager_id"><br>
+            <input class="login-input" type="text" name="username" value="{{ saved_username }}" placeholder="username"><br>
+            <input class="login-input" type="email" name="email" value="{{ saved_email }}" placeholder="email"><br>
+            <input class="login-input" type="password" name="password" placeholder="password"><br>
+            <input value="login" class="login-input btm" type="submit">
+        </form>
+    </section>
+{% endblock %}

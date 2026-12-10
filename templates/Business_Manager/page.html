@@ -1,12 +1,102 @@
 {% extends 'base.html' %}
-{% block header %} 
-<title>Business_Manager_Page</title>
+
+{% block header %}
+<title>Business Manager Page</title>
 {% endblock %}
+
 {% block body %}
-    <section>
-        <h1>{{bm.id}}</h1>
-        <h1>{{bm.Business_Manager_name}}</h1>
-        <h1>{{bm.Business_Manager_email}}</h1>
+
+<section class="BMP">
+
+    <!-- Profile -->
+
+    <section class="profile-box glass">
+
+        <h1>Profile</h1>
+        <h2>ID: {{ bm.id }}</h2>
+
+        <h2>Name: {{ bm.Business_Manager_name }}</h2>
     </section>
-  
+
+
+    <!-- Buttons -->
+
+    <section class="button-box">
+
+        <a class="button glass_bt"
+           href="{{ url_for('Business_Manager.Business_Manager_add_admin', id=bm.id) }}">
+
+            Add Admin
+
+        </a>
+
+    </section>
+
+
+    <!-- Admin List -->
+
+    <div id="admins">
+
+        {% for admin in admins %}
+
+        <div class="admin" data-admin-id="{{ admin.id }}">
+
+            <span class="status">
+                ⚪ Offline
+            </span>
+
+            <span class="username">
+
+                {{ admin.username }}
+
+            </span>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+
+    const socket = io();
+
+    socket.on("connect", function () {
+
+        console.log("Socket connected:", socket.id);
+
+        socket.emit("get_admin_status");
+
+    });
+
+
+    socket.on("admin_status_changed", function(data) {
+
+        const admin = document.querySelector(
+            `[data-admin-id="${data.admin_id}"]`
+        );
+
+        if (!admin) return;
+
+        const status = admin.querySelector(".status");
+
+        if (data.online) {
+
+            status.textContent = "🟢 Online";
+
+        } else {
+
+            status.textContent = "⚪ Offline";
+
+        }
+
+    });
+
+</script>
+
 {% endblock %}

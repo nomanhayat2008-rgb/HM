@@ -14,7 +14,7 @@ class BusinessAdmin(db.Model):
 
     business_manager_id = db.Column(
         db.Integer,
-        db.ForeignKey("business_managers.id"),
+        db.ForeignKey("Business_Managers.id"),
         nullable=False
     )
 
@@ -25,6 +25,6 @@ class BusinessAdmin(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
 
     business_manager = db.relationship(
-        "BusinessManager",
+        "Business_Manager",
         backref=db.backref("admins", lazy=True)
     )
