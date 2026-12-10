@@ -240,7 +240,7 @@ a {
     box-shadow: 0 0.7em 1.5em -0.5em hsl(210, 100%, 27%);
     transition: transform 0.3s;
     background: transparent linear-gradient(90deg, rgb(0, 69, 140) 0%, rgb(12, 130, 238) 100%);
-    margin: 0px -4px 0px 0px;
+    margin: 0px 2px 0px 0px;
 }
 
 .button__icon {
@@ -271,7 +271,7 @@ a {
 #mainHeader.left {
     left: 45px;
     right: auto;
-    width: 35px;
+    width: 40px;
     height: 35px;
 }
 
@@ -542,4 +542,53 @@ button[type="submit"] { width: 100%; padding: 10px; background: #28a745; color: 
 .baricon {
     max-width:11px;
     max-height: 11px;
+}
+.profimg {
+    width: 205px;
+    height: 200px;
+    object-fit: cover;
+    border: solid 6px;
+    border-radius: 100px;
+    display: block;
+}
+
+.profT {
+    font-size: 16px;
+    margin: auto;
+}
+#admins {
+    border: solid 3px;
+    margin: 5px;
+    padding: 5px;
+
+    max-height: 314px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Scrollbar */
+#admins::-webkit-scrollbar {
+    width: 7px;
+}
+
+#admins::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 15px;
+}
+
+#admins::-webkit-scrollbar-track {
+    background: #dddddd00;
+}
+.btfx{
+    position: fixed;
+    top: 10px;
+    z-index: 9999;
+    padding: 7px;
+    background: #007bff;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    left: 50%;
+    transform: translateX(-50%);
 }

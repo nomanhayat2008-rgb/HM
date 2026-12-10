@@ -24,17 +24,19 @@ app = Blueprint("registrar", __name__)
 # =========================
 @app.before_request
 def before_request():
-    if (
-            session.get("registrar_login") is None
-            and request.endpoint not in (
-            'registrar.registrar_login',
-            'static'
-    )
-    ):
-        flash('You do not have access to this page, please login', 'error')
-    
-    return render_template('registrar/login.html')
 
+    if request.endpoint in (
+        'registrar.registrar_login',
+        'static'
+    ):
+        return
+
+    if session.get("registrar_login") is None:
+        flash(
+            'You do not have access to this page, please login!',
+            'error'
+        )
+        return redirect(url_for('registrar.registrar_login'))
 
 # =========================
 # LOGIN

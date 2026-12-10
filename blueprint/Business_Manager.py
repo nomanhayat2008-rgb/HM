@@ -1,3 +1,5 @@
+import os
+
 from flask import (
     Blueprint,
     session,
@@ -31,7 +33,8 @@ from email_validator import (
 
 from flask_mail import Message
 from utils.versioning import create_hash
-
+IMG_PATH = os.path.join('static', 'prof')
+os.makedirs(IMG_PATH, exist_ok=True)
 
 app = Blueprint("Business_Manager", __name__)
 
@@ -286,6 +289,30 @@ def verify():
     return render_template(
         "Business_Manager/verify.html"
     )
+@app.route("/Business_Manager/upload_img", methods=["GET", "POST"])
+def uploadimg():
+
+    if request.method == "POST":
+
+        file = request.files.get("image")
+
+        bm_id = session.get("Business_Manager_login")
+        bm = Business_Manager.query.get_or_404(bm_id)
+
+        if file and file.filename:
+
+            os.makedirs(IMG_PATH, exist_ok=True)
+
+            file.save(
+                os.path.join(
+                    IMG_PATH,
+                    f'{bm.Business_Manager_name}.jpg'
+                )
+            )
+
+            return redirect(url_for("Business_Manager.Business_Manager_page"))
+
+    return render_template("Business_Manager/upload_img.html")
 
 
 # =========================================
@@ -294,7 +321,9 @@ def verify():
 
 @app.route("/Business_Manager/page")
 def Business_Manager_page():
-
+    file = request.files.get("image")
+   
+    
     bm_id = session.get("Business_Manager_login")
 
     bm = Business_Manager.query.get_or_404(bm_id)
@@ -302,7 +331,6 @@ def Business_Manager_page():
     admins = BusinessAdmin.query.filter_by(
         business_manager_id=bm.id
     ).all()
-
     return render_template(
         "Business_Manager/page.html",
         bm=bm,

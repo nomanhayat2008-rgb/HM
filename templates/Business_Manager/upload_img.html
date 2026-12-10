@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block header %} 
+<title>upload img</title>
+{% endblock %}
+{% block body %}
+   <form action="{{ url_for('Business_Manager.uploadimg') }}"
+      method="POST"
+      enctype="multipart/form-data">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <input type="file" name="image" accept="image/*" required>
+
+        <button type="submit">Upload Image</button>
+
+</form>
+{% endblock %}

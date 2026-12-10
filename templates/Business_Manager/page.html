@@ -12,7 +12,9 @@
 
     <section class="profile-box glass">
 
-        <h1>Profile</h1>
+        <h1 class="profT">Profile</h1>
+        <img class="profimg" src="/static/prof/{{ bm.Business_Manager_name }}.jpg">
+        <a href="upload_img">add or edit</a>
         <h2>ID: {{ bm.id }}</h2>
 
         <h2>Name: {{ bm.Business_Manager_name }}</h2>
@@ -20,10 +22,10 @@
 
 
     <!-- Buttons -->
-
+    <div class="glass" id="admins">
     <section class="button-box">
 
-        <a class="button glass_bt"
+        <a class="btfx"
            href="{{ url_for('Business_Manager.Business_Manager_add_admin', id=bm.id) }}">
 
             Add Admin
@@ -33,9 +35,7 @@
     </section>
 
 
-    <!-- Admin List -->
 
-    <div id="admins">
 
         {% for admin in admins %}
 
