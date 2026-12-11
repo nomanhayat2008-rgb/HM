@@ -560,9 +560,8 @@ button[type="submit"] { width: 100%; padding: 10px; background: #28a745; color: 
     border: solid 3px;
     margin: 5px;
     padding: 5px;
-
     max-height: 314px;
-
+    width: 150px;
     overflow-y: auto;
     overflow-x: hidden;
 }

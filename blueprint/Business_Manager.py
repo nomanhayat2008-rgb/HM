@@ -515,7 +515,7 @@ def Business_admin_login():
     flash("ورود موفق.", "success")
 
     response = make_response(
-        redirect(url_for("Business_Manager.Business_admin_page"))
+        redirect(url_for("Business_Manager.Business_admin_page",id=ba.id))
     )
 
     cookie_options = {
@@ -536,8 +536,8 @@ def Business_admin_login():
 # Admin Page
 # =========================================
 
-@app.route("/Business_Manager/admin_page")
-def Business_admin_page():
+@app.route("/Business_Manager/admin_page/<int:id>")
+def Business_admin_page(id):
 
     admin_id = session.get("business_admin_id")
     manager_id = session.get("Business_Manager_login")
@@ -545,7 +545,7 @@ def Business_admin_page():
     # حالت اول: ورود از طریق حساب Admin
     if admin_id:
 
-        admin = BusinessAdmin.query.get_or_404(admin_id)
+        admin = BusinessAdmin.query.get_or_404(id)
 
         return render_template(
             "Businessadmin/page.html",
@@ -557,9 +557,7 @@ def Business_admin_page():
 
         manager = Business_Manager.query.get_or_404(manager_id)
 
-        admin = BusinessAdmin.query.filter_by(
-            business_manager_id=manager.id
-        ).first()
+        admin = BusinessAdmin.query.get_or_404(id)
 
         if admin:
             return render_template(
