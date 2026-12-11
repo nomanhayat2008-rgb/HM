@@ -68,14 +68,13 @@ def before_request():
 
     if request.endpoint in admin_routes:
 
-        if not session.get("business_admin_id"):
-
-            flash("ابتدا وارد حساب Admin شوید.", "error")
+        if not (session.get("business_admin_id") or session.get("Business_Manager_login")):
+            
+            flash("ابتدا وارد حساب شوید.", "error")
 
             return redirect(
                 url_for("Business_Manager.Business_admin_login")
             )
-
         return
 
     # صفحات Business Manager
@@ -541,12 +540,40 @@ def Business_admin_login():
 def Business_admin_page():
 
     admin_id = session.get("business_admin_id")
+    manager_id = session.get("Business_Manager_login")
 
-    admin = BusinessAdmin.query.get_or_404(admin_id)
+    # حالت اول: ورود از طریق حساب Admin
+    if admin_id:
 
-    return render_template(
-        "Businessadmin/page.html",
-        admin=admin
+        admin = BusinessAdmin.query.get_or_404(admin_id)
+
+        return render_template(
+            "Businessadmin/page.html",
+            admin=admin
+        )
+
+    # حالت دوم: ورود از طریق حساب Business Manager
+    elif manager_id:
+
+        manager = Business_Manager.query.get_or_404(manager_id)
+
+        admin = BusinessAdmin.query.filter_by(
+            business_manager_id=manager.id
+        ).first()
+
+        if admin:
+            return render_template(
+                "Businessadmin/page.html",
+                admin=admin
+            )
+
+        flash("ادمین مربوط به حساب شما پیدا نشد!", "error")
+
+    else:
+        flash("ابتدا وارد حساب شوید.", "error")
+
+    return redirect(
+        url_for("Business_Manager.Business_admin_login")
     )
 
 
