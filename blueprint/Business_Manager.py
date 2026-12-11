@@ -20,6 +20,8 @@ from model.Business_Manager import Business_Manager
 from model.Business_Admin import BusinessAdmin
 from model.Customer import Customer
 from model.CustomerVersion import CustomerVersion
+from model.CustomerField import CustomerField
+from model.CustomerFieldValue import CustomerFieldValue
 
 from werkzeug.security import (
     generate_password_hash,
@@ -580,12 +582,24 @@ def Business_admin_page(id):
 # =========================================
 
 def create_customer_version(customer, admin_id):
+    custom_values = {}
+
+    values = CustomerFieldValue.query.filter_by(
+        customer_id=customer.id
+    ).all()
+
+    for item in values:
+        custom_values[str(item.field_id)] = item.value
 
     data = {
         "name": customer.name,
         "address": customer.address,
-        "number": customer.number
+        "number": customer.number,
+        "price": customer.price,
+        "custom_fields": custom_values
     }
+
+    # ادامه منطق قبلی ساخت نسخه و Hash بدون تغییر
 
     last_version = (
         CustomerVersion.query
@@ -692,12 +706,35 @@ def rollback_customer(customer, version_number, admin_id):
     )
 
     if target_version is None:
-
         raise ValueError("Version پیدا نشد")
 
-    customer.name = target_version.data["name"]
-    customer.address = target_version.data["address"]
-    customer.number = target_version.data["number"]
+    data = target_version.data
+
+    customer.name = data["name"]
+    customer.address = data["address"]
+    customer.number = data["number"]
+    customer.price = data["price"]
+
+    custom_values = data.get("custom_fields", {})
+
+    for field_id, value in custom_values.items():
+
+        item = CustomerFieldValue.query.filter_by(
+            customer_id=customer.id,
+            field_id=int(field_id)
+        ).first()
+
+        if item:
+            item.value = value
+
+        else:
+            db.session.add(
+                CustomerFieldValue(
+                    customer_id=customer.id,
+                    field_id=int(field_id),
+                    value=value
+                )
+            )
 
     new_version = create_customer_version(
         customer,
