@@ -41,5 +41,10 @@ class CustomerField(db.Model):
         "BusinessAdmin",
         backref=db.backref("custom_fields", lazy=True)
     )
-
-
+    __table_args__ = (
+    db.UniqueConstraint(
+        "business_admin_id",
+        "name",
+        name="uq_admin_customer_field_name"
+    ),
+)

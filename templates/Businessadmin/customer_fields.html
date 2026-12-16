@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block header %}
+<title>Customer Fields Manager</title>
+{% endblock %}
+
+{% block body %}
+
+<div class="customer-fields">
+
+    <h1>Customer Fields Manager</h1>
+
+    <h3>Admin: {{ admin.username }}</h3>
+
+    <hr>
+
+    <!-- Add Field -->
+
+    <h2>Add New Field</h2>
+
+    <form
+        method="POST"
+        action="{{ url_for('Business_Manager.add_customer_field') }}"
+    >
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>Field Name</label>
+        <input type="text" name="name" required>
+
+        <label>Field Type</label>
+
+        <select name="field_type" required>
+
+            {% for field_type in field_types %}
+
+                <option value="{{ field_type }}">
+                    {{ field_type }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <label>Placeholder</label>
+        <input type="text" name="placeholder">
+
+        <label>Options</label>
+
+        <textarea
+            name="options"
+            placeholder="هر گزینه را در یک خط بنویسید"
+        ></textarea>
+
+        <label>
+            <input type="checkbox" name="required">
+            Required
+        </label>
+
+        <button type="submit">
+            Add Field
+        </button>
+
+    </form>
+
+    <hr>
+
+    <!-- Fields List -->
+
+    <h2>Existing Fields</h2>
+
+    {% for field in fields %}
+
+        <div class="field-box">
+
+            <h3>{{ field.name }}</h3>
+
+            <p>Type: {{ field.field_type }}</p>
+
+            <p>
+                Status:
+                {% if field.is_active %}
+                    Active
+                {% else %}
+                    Inactive
+                {% endif %}
+            </p>
+
+            <!-- Edit Field -->
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'Business_Manager.edit_customer_field',
+                    field_id=field.id
+                ) }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <input
+                    type="text"
+                    name="name"
+                    value="{{ field.name }}"
+                    required
+                >
+
+                <select name="field_type">
+
+                    {% for field_type in field_types %}
+
+                        <option
+                            value="{{ field_type }}"
+                            {% if field.field_type == field_type %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ field_type }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <input
+                    type="text"
+                    name="placeholder"
+                    value="{{ field.placeholder or '' }}"
+                >
+
+                <textarea name="options">{{ '\n'.join(field.options or []) }}</textarea>
+
+                <label>
+                    <input
+                        type="checkbox"
+                        name="required"
+                        {% if field.required %}checked{% endif %}
+                    >
+                    Required
+                </label>
+
+                <button type="submit">
+                    Save Changes
+                </button>
+
+            </form>
+
+            {% if field.is_active %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'Business_Manager.deactivate_customer_field',
+                        field_id=field.id
+                    ) }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit">
+                        Deactivate
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'Business_Manager.restore_customer_field',
+                        field_id=field.id
+                    ) }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit">
+                        Restore
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+        <hr>
+
+    {% else %}
+
+        <p>No fields created yet.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

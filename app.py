@@ -11,6 +11,8 @@ from extention import db, socketio
 from flask_migrate import Migrate
 import os
 from extention import mail
+import json
+
 
 
 
@@ -29,7 +31,7 @@ socketio.init_app(app, cors_allowed_origins="*")
 import socket_events
 
 migrate = Migrate(app, db)
-
+app.jinja_env.filters["from_json"] = json.loads
 # Register blueprints
 app.register_blueprint(general)
 app.register_blueprint(doctor)

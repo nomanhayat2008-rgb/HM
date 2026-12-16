@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block header %}
+<title>Customer Details</title>
+{% endblock %}
+
+{% block body %}
+
+<h1>Customer Details</h1>
+
+<hr>
+
+<h2>Basic Information</h2>
+
+<p><strong>ID:</strong> {{ customer.id }}</p>
+<p><strong>Name:</strong> {{ customer.name }}</p>
+<p><strong>Address:</strong> {{ customer.address }}</p>
+<p><strong>Number:</strong> {{ customer.number }}</p>
+<p><strong>Price:</strong> {{ customer.price }}</p>
+<p><strong>Current Version:</strong> {{ customer.current_version }}</p>
+
+<hr>
+
+<h2>Custom Fields</h2>
+
+{% if fields %}
+
+{% for field in fields %}
+
+<div>
+    <strong>{{ field.name }}:</strong>
+
+    {{ custom_values.get(field.id, 'Not set') }}
+
+    {% if not field.is_active %}
+        <span>(Inactive)</span>
+    {% endif %}
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<p>No custom fields found.</p>
+
+{% endif %}
+
+<hr>
+
+<h2>Version History</h2>
+
+{% if versions %}
+
+<table border="1" cellpadding="10">
+
+    <thead>
+        <tr>
+            <th>Version</th>
+            <th>Date</th>
+            <th>Hash</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for version in versions %}
+
+        <tr>
+            <td>{{ version.version_number }}</td>
+            <td>{{ version.created_at }}</td>
+            <td>{{ version.current_hash }}</td>
+
+            <td>
+                <details>
+                    <summary>View Data</summary>
+
+                    <pre>{{ version.data | tojson(indent=2) }}</pre>
+                </details>
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% else %}
+
+<p>No versions found.</p>
+
+{% endif %}
+
+<br>
+<a href="{{ url_for(
+    'Business_Manager.edit_customer',
+    customer_id=customer.id
+) }}">
+    Edit Customer
+</a>
+<br>
+<a href="{{ url_for(
+    'Business_Manager.customers_page',
+    admin_id=admin.id
+) }}">
+    Back to Customers
+</a>
+
+{% endblock %}

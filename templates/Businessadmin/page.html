@@ -1,9 +1,35 @@
 {% extends 'base.html' %}
-{% block header %} 
-<title>Business_admin_page</title>
+
+{% block header %}
+<title>Business Admin Page</title>
 {% endblock %}
+
 {% block body %}
-<h1>admin page{{admin.id}}</h1>
+
+<h1>Admin Page {{ admin.id }}</h1>
+
+<a href="{{ url_for(
+    'Business_Manager.customer_fields_page',
+    admin_id=admin.id
+) }}">
+    Customer Fields Manager
+</a>
+
+<br>
+
+<a href="{{ url_for('Business_Manager.add_customer') }}">
+    Add Customer
+</a>
+
+<br>
+
+<a href="{{ url_for(
+    'Business_Manager.customers_page',
+    admin_id=admin.id
+) }}">
+    Customers List
+</a>
+
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 
 <script>
@@ -14,4 +40,5 @@
         socket.emit("admin_online");
     });
 </script>
+
 {% endblock %}

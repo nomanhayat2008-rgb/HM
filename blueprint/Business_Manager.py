@@ -1,4 +1,6 @@
 import os
+import json
+from decimal import Decimal, InvalidOperation
 
 from flask import (
     Blueprint,
@@ -51,7 +53,6 @@ def before_request():
     if request.endpoint is None:
         return
 
-    # صفحات عمومی
     public_routes = [
         "Business_Manager.Business_Manager_login",
         "Business_Manager.verify",
@@ -62,28 +63,47 @@ def before_request():
     if request.endpoint in public_routes:
         return
 
-    # صفحات Admin
+    # صفحه‌ای که هم Manager و هم Admin اجازه مشاهده آن را دارند
+    if request.endpoint == "Business_Manager.Business_admin_page":
+
+        if not (
+            session.get("business_admin_id")
+            or session.get("Business_Manager_login")
+        ):
+            flash("ابتدا وارد حساب شوید.", "error")
+            return redirect(
+                url_for("Business_Manager.Business_admin_login")
+            )
+
+        return
+
+    # تمام عملیات مربوط به Admin باید با حساب خود Admin انجام شود
     admin_routes = [
+        "Business_Manager.edit_customer",
+        "Business_Manager.customer_fields_page",
+        "Business_Manager.add_customer_field",
+        "Business_Manager.edit_customer_field",
+        "Business_Manager.deactivate_customer_field",
+        "Business_Manager.restore_customer_field",
         "Business_Manager.Business_admin_page",
-        "Business_Manager.edit_customer"
+        "Business_Manager.add_customer",
+        "Business_Manager.customers_page",
+        "Business_Manager.customer_details"
     ]
 
     if request.endpoint in admin_routes:
 
-        if not (session.get("business_admin_id") or session.get("Business_Manager_login")):
-            
-            flash("ابتدا وارد حساب شوید.", "error")
-
+        if not session.get("business_admin_id"):
+            flash("ابتدا وارد حساب Admin شوید.", "error")
             return redirect(
                 url_for("Business_Manager.Business_admin_login")
             )
+
         return
 
     # صفحات Business Manager
     if not session.get("Business_Manager_login"):
-
         flash("ابتدا وارد حساب خود شوید.", "error")
-
         return redirect(
             url_for("Business_Manager.Business_Manager_login")
         )
@@ -544,38 +564,39 @@ def Business_admin_page(id):
     admin_id = session.get("business_admin_id")
     manager_id = session.get("Business_Manager_login")
 
-    # حالت اول: ورود از طریق حساب Admin
+    admin = BusinessAdmin.query.get_or_404(id)
+
+    # اگر با حساب Admin وارد شده
     if admin_id:
 
-        admin = BusinessAdmin.query.get_or_404(id)
+        if admin_id != admin.id:
+            flash("اجازه دسترسی ندارید.", "error")
+            return redirect(
+                url_for("Business_Manager.Business_admin_login")
+            )
 
         return render_template(
             "Businessadmin/page.html",
             admin=admin
         )
 
-    # حالت دوم: ورود از طریق حساب Business Manager
-    elif manager_id:
+    # اگر با حساب Business Manager وارد شده
+    if manager_id:
 
-        manager = Business_Manager.query.get_or_404(manager_id)
-
-        admin = BusinessAdmin.query.get_or_404(id)
-
-        if admin:
-            return render_template(
-                "Businessadmin/page.html",
-                admin=admin
+        if admin.business_manager_id != manager_id:
+            flash("این Admin متعلق به حساب شما نیست.", "error")
+            return redirect(
+                url_for("Business_Manager.Business_Manager_page")
             )
 
-        flash("ادمین مربوط به حساب شما پیدا نشد!", "error")
-
-    else:
-        flash("ابتدا وارد حساب شوید.", "error")
+        return render_template(
+            "Businessadmin/page.html",
+            admin=admin
+        )
 
     return redirect(
         url_for("Business_Manager.Business_admin_login")
     )
-
 
 # =========================================
 # Create Customer Version
@@ -595,7 +616,7 @@ def create_customer_version(customer, admin_id):
         "name": customer.name,
         "address": customer.address,
         "number": customer.number,
-        "price": customer.price,
+        "price": str(customer.price),
         "custom_fields": custom_values
     }
 
@@ -641,55 +662,330 @@ def create_customer_version(customer, admin_id):
 
     return version
 
+# =========================================
+# Add Customer
+# =========================================
 
+@app.route("/customer/add", methods=["GET", "POST"])
+def add_customer():
+
+    admin_id = session.get("business_admin_id")
+
+    if not admin_id:
+        flash("ابتدا وارد حساب Admin شوید.", "error")
+        return redirect(url_for("Business_Manager.Business_admin_login"))
+
+    admin = BusinessAdmin.query.get_or_404(admin_id)
+
+    fields = CustomerField.query.filter_by(
+        business_admin_id=admin.id,
+        is_active=True
+    ).order_by(
+        CustomerField.position.asc(),
+        CustomerField.id.asc()
+    ).all()
+
+    if request.method == "GET":
+        return render_template(
+            "Businessadmin/add_customer.html",
+            admin=admin,
+            fields=fields
+        )
+
+    name = request.form.get("name", "").strip()
+    address = request.form.get("address", "").strip()
+    number = request.form.get("number", "").strip()
+    price = request.form.get("price", "0").strip()
+
+    if not name or not address or not number:
+        flash("نام، آدرس و شماره ضروری است.", "error")
+        return redirect(url_for("Business_Manager.add_customer"))
+
+    try:
+        price = Decimal(price)
+        if not price.is_finite() or price < 0:
+            raise InvalidOperation
+    except (InvalidOperation, ValueError):
+        flash("قیمت واردشده معتبر نیست.", "error")
+        return redirect(url_for("Business_Manager.add_customer"))
+
+    try:
+
+        # ایجاد Customer
+        customer = Customer(
+            business_admin_id=admin.id,
+            name=name,
+            address=address,
+            number=number,
+            price=price
+        )
+
+        db.session.add(customer)
+        db.session.flush()
+
+        # ذخیره فیلدهای سفارشی
+        for field in fields:
+
+            key = f"custom_{field.id}"
+
+            if field.field_type == "checkbox":
+                value_list = request.form.getlist(key)
+
+                if field.required and not value_list:
+                    raise ValueError(
+                        f"فیلد {field.name} ضروری است."
+                    )
+
+                if field.options:
+                    if any(v not in field.options for v in value_list):
+                        raise ValueError(
+                            f"مقدار فیلد {field.name} معتبر نیست."
+                        )
+
+                value = json.dumps(
+                    value_list,
+                    ensure_ascii=False
+                )
+
+            else:
+                value = request.form.get(key, "").strip()
+
+                if field.required and not value:
+                    raise ValueError(
+                        f"فیلد {field.name} ضروری است."
+                    )
+
+                if field.field_type in ["select", "radio"]:
+                    if value and value not in (field.options or []):
+                        raise ValueError(
+                            f"مقدار فیلد {field.name} معتبر نیست."
+                        )
+
+            db.session.add(
+                CustomerFieldValue(
+                    customer_id=customer.id,
+                    field_id=field.id,
+                    value=value
+                )
+            )
+
+        # ثبت اولین نسخه Customer همراه با Custom Fields
+        create_customer_version(
+            customer,
+            admin.id
+        )
+
+        db.session.commit()
+
+        flash("مشتری موفقانه ثبت شد.", "success")
+
+        return redirect(
+            url_for(
+                "Business_Manager.Business_admin_page",
+                id=admin.id
+            )
+        )
+
+    except ValueError as e:
+
+        db.session.rollback()
+        flash(str(e), "error")
+
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("Customer creation failed")
+        flash("هنگام ثبت مشتری خطایی رخ داد.", "error")
+
+    return redirect(url_for("Business_Manager.add_customer"))
 # =========================================
 # Edit Customer
 # =========================================
 
 @app.route(
     "/customer/<int:customer_id>/edit",
-    methods=["POST"]
+    methods=["GET", "POST"]
 )
 def edit_customer(customer_id):
 
-    customer = Customer.query.get_or_404(customer_id)
+    admin = get_current_admin()
 
-    admin_id = session.get("business_admin_id")
-
-    admin = BusinessAdmin.query.get_or_404(admin_id)
+    if admin is None:
+        flash("ابتدا وارد حساب Admin شوید.", "error")
+        return redirect(
+            url_for("Business_Manager.Business_admin_login")
+        )
 
     # بررسی مالکیت مشتری
-    # این شرط به ساختار رابطه Customer و Admin وابسته است.
-    # باید FK مربوط به admin را مطابق مدل Customer تنظیم کنی.
+    customer = Customer.query.filter_by(
+        id=customer_id,
+        business_admin_id=admin.id
+    ).first_or_404()
 
+    # فقط فیلدهای فعال قابل ویرایش هستند
+    fields = CustomerField.query.filter_by(
+        business_admin_id=admin.id,
+        is_active=True
+    ).order_by(
+        CustomerField.position.asc(),
+        CustomerField.id.asc()
+    ).all()
+
+    # دریافت مقادیر فعلی فیلدهای سفارشی
+    values = CustomerFieldValue.query.filter_by(
+        customer_id=customer.id
+    ).all()
+
+    custom_values = {
+        item.field_id: item.value
+        for item in values
+    }
+
+    # نمایش صفحه ویرایش
+    if request.method == "GET":
+
+        return render_template(
+            "Businessadmin/edit_customer.html",
+            admin=admin,
+            customer=customer,
+            fields=fields,
+            custom_values=custom_values
+        )
+
+    # دریافت اطلاعات اصلی
     name = request.form.get("name", "").strip()
     address = request.form.get("address", "").strip()
     number = request.form.get("number", "").strip()
+    raw_price = request.form.get("price", "0").strip()
 
     if not name or not address or not number:
+        flash("نام، آدرس و شماره ضروری است.", "error")
+        return redirect(
+            url_for(
+                "Business_Manager.edit_customer",
+                customer_id=customer.id
+            )
+        )
 
-        flash("تمام فیلدها ضروری است.", "error")
+    # بررسی قیمت
+    try:
+        price = Decimal(raw_price)
 
-        return redirect(request.referrer or url_for(
-            "Business_Manager.Business_admin_page"
-        ))
+        if not price.is_finite() or price < 0:
+            raise InvalidOperation
 
-    customer.name = name
-    customer.address = address
-    customer.number = number
+    except (InvalidOperation, ValueError):
+        flash("قیمت واردشده معتبر نیست.", "error")
+        return redirect(
+            url_for(
+                "Business_Manager.edit_customer",
+                customer_id=customer.id
+            )
+        )
 
-    create_customer_version(
-        customer,
-        admin.id
-    )
+    try:
 
-    db.session.commit()
+        # به‌روزرسانی اطلاعات اصلی
+        customer.name = name
+        customer.address = address
+        customer.number = number
+        customer.price = price
+
+        # به‌روزرسانی فیلدهای سفارشی فعال
+        for field in fields:
+
+            key = f"custom_{field.id}"
+
+            if field.field_type == "checkbox":
+
+                value_list = request.form.getlist(key)
+
+                if field.required and not value_list:
+                    raise ValueError(
+                        f"فیلد {field.name} ضروری است."
+                    )
+
+                if field.options:
+                    if any(v not in field.options for v in value_list):
+                        raise ValueError(
+                            f"مقدار فیلد {field.name} معتبر نیست."
+                        )
+
+                value = json.dumps(
+                    value_list,
+                    ensure_ascii=False
+                )
+
+            else:
+
+                value = request.form.get(key, "").strip()
+
+                if field.required and not value:
+                    raise ValueError(
+                        f"فیلد {field.name} ضروری است."
+                    )
+
+                if field.field_type in ["select", "radio"]:
+                    if value and value not in (field.options or []):
+                        raise ValueError(
+                            f"مقدار فیلد {field.name} معتبر نیست."
+                        )
+
+            # پیدا کردن مقدار قبلی
+            item = CustomerFieldValue.query.filter_by(
+                customer_id=customer.id,
+                field_id=field.id
+            ).first()
+
+            if item:
+                item.value = value
+
+            else:
+                db.session.add(
+                    CustomerFieldValue(
+                        customer_id=customer.id,
+                        field_id=field.id,
+                        value=value
+                    )
+                )
+
+        # ثبت نسخه جدید همراه با Hash
+        create_customer_version(
+            customer,
+            admin.id
+        )
+
+        db.session.commit()
+
+        flash("اطلاعات مشتری موفقانه ویرایش شد.", "success")
+
+        return redirect(
+            url_for(
+                "Business_Manager.customer_details",
+                customer_id=customer.id
+            )
+        )
+
+    except ValueError as e:
+
+        db.session.rollback()
+        flash(str(e), "error")
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Customer editing failed"
+        )
+
+        flash("هنگام ویرایش مشتری خطایی رخ داد.", "error")
 
     return redirect(
-        url_for("customer.show", customer_id=customer.id)
+        url_for(
+            "Business_Manager.edit_customer",
+            customer_id=customer.id
+        )
     )
-
-
 # =========================================
 # Rollback Customer
 # =========================================
@@ -713,7 +1009,7 @@ def rollback_customer(customer, version_number, admin_id):
     customer.name = data["name"]
     customer.address = data["address"]
     customer.number = data["number"]
-    customer.price = data["price"]
+    customer.price = Decimal(data.get("price", "0"))
 
     custom_values = data.get("custom_fields", {})
 
@@ -742,3 +1038,392 @@ def rollback_customer(customer, version_number, admin_id):
     )
 
     return new_version
+
+# =========================================
+# Customer Fields Manager
+# =========================================
+
+CUSTOMER_FIELD_TYPES = [
+    "text",
+    "number",
+    "email",
+    "date",
+    "textarea",
+    "select",
+    "checkbox",
+    "radio"
+]
+
+
+def get_current_admin():
+
+    admin_id = session.get("business_admin_id")
+
+    if not admin_id:
+        return None
+
+    return BusinessAdmin.query.get(admin_id)
+
+
+def get_field_options(field_type):
+
+    if field_type not in ["select", "checkbox", "radio"]:
+        return None
+
+    raw_options = request.form.get("options", "")
+
+    options = [
+        option.strip()
+        for option in raw_options.splitlines()
+        if option.strip()
+    ]
+
+    if not options:
+        raise ValueError("برای این نوع فیلد باید گزینه وارد کنید.")
+
+    # جلوگیری از گزینه‌های تکراری
+    options = list(dict.fromkeys(options))
+
+    return options
+
+
+def get_field_form_data():
+
+    name = request.form.get("name", "").strip()
+
+    field_type = request.form.get("field_type", "").strip()
+
+    placeholder = request.form.get("placeholder", "").strip()
+
+    required = request.form.get("required") == "on"
+
+    if not name:
+        raise ValueError("نام فیلد ضروری است.")
+
+    if field_type not in CUSTOMER_FIELD_TYPES:
+        raise ValueError("نوع فیلد معتبر نیست.")
+
+    options = get_field_options(field_type)
+
+    return {
+        "name": name,
+        "field_type": field_type,
+        "placeholder": placeholder,
+        "required": required,
+        "options": options
+    }
+
+
+# =========================================
+# Customer Fields Page
+# =========================================
+
+@app.route(
+    "/Business_Manager/admin/<int:admin_id>/customer-fields",
+    methods=["GET"]
+)
+def customer_fields_page(admin_id):
+
+    admin = get_current_admin()
+
+    if admin is None or admin.id != admin_id:
+        flash("اجازه دسترسی ندارید.", "error")
+        return redirect(
+            url_for("Business_Manager.Business_admin_login")
+        )
+
+    fields = CustomerField.query.filter_by(
+        business_admin_id=admin.id
+    ).order_by(
+        CustomerField.position.asc(),
+        CustomerField.id.asc()
+    ).all()
+
+    return render_template(
+        "Businessadmin/customer_fields.html",
+        admin=admin,
+        fields=fields,
+        field_types=CUSTOMER_FIELD_TYPES
+    )
+
+
+# =========================================
+# Add Customer Field
+# =========================================
+
+@app.route(
+    "/Business_Manager/admin/customer-fields/add",
+    methods=["POST"]
+)
+def add_customer_field():
+
+    admin = get_current_admin()
+
+    if admin is None:
+        flash("اجازه دسترسی ندارید.", "error")
+        return redirect(
+            url_for("Business_Manager.Business_admin_login")
+        )
+
+    try:
+
+        data = get_field_form_data()
+
+        field = CustomerField(
+            business_admin_id=admin.id,
+            name=data["name"],
+            field_type=data["field_type"],
+            placeholder=data["placeholder"],
+            required=data["required"],
+            options=data["options"]
+        )
+
+        db.session.add(field)
+        db.session.commit()
+
+        flash("فیلد جدید موفقانه اضافه شد.", "success")
+
+    except ValueError as e:
+
+        db.session.rollback()
+        flash(str(e), "error")
+
+    except Exception:
+
+        db.session.rollback()
+        current_app.logger.exception("Add customer field failed")
+        flash("در اضافه‌کردن فیلد خطا رخ داد.", "error")
+
+    return redirect(
+        url_for(
+            "Business_Manager.customer_fields_page",
+            admin_id=admin.id
+        )
+    )
+
+
+# =========================================
+# Edit Customer Field
+# =========================================
+
+@app.route(
+    "/Business_Manager/admin/customer-fields/<int:field_id>/edit",
+    methods=["POST"]
+)
+def edit_customer_field(field_id):
+
+    admin = get_current_admin()
+
+    if admin is None:
+        flash("اجازه دسترسی ندارید.", "error")
+        return redirect(
+            url_for("Business_Manager.Business_admin_login")
+        )
+
+    field = CustomerField.query.filter_by(
+        id=field_id,
+        business_admin_id=admin.id
+    ).first()
+
+    if field is None:
+        flash("فیلد پیدا نشد یا متعلق به شما نیست.", "error")
+        return redirect(
+            url_for(
+                "Business_Manager.customer_fields_page",
+                admin_id=admin.id
+            )
+        )
+
+    try:
+
+        data = get_field_form_data()
+
+        field.name = data["name"]
+        field.field_type = data["field_type"]
+        field.placeholder = data["placeholder"]
+        field.required = data["required"]
+        field.options = data["options"]
+
+        db.session.commit()
+
+        flash("فیلد موفقانه ویرایش شد.", "success")
+
+    except ValueError as e:
+
+        db.session.rollback()
+        flash(str(e), "error")
+
+    except Exception:
+
+        db.session.rollback()
+        current_app.logger.exception("Edit customer field failed")
+        flash("در ویرایش فیلد خطا رخ داد.", "error")
+
+    return redirect(
+        url_for(
+            "Business_Manager.customer_fields_page",
+            admin_id=admin.id
+        )
+    )
+
+
+# =========================================
+# Deactivate Customer Field
+# =========================================
+
+@app.route(
+    "/Business_Manager/admin/customer-fields/<int:field_id>/deactivate",
+    methods=["POST"]
+)
+def deactivate_customer_field(field_id):
+
+    admin = get_current_admin()
+
+    if admin is None:
+        flash("اجازه دسترسی ندارید.", "error")
+        return redirect(
+            url_for("Business_Manager.Business_admin_login")
+        )
+
+    field = CustomerField.query.filter_by(
+        id=field_id,
+        business_admin_id=admin.id
+    ).first()
+
+    if field is None:
+        flash("فیلد پیدا نشد.", "error")
+
+    else:
+
+        # حذف واقعی انجام نمی‌شود
+        field.is_active = False
+
+        db.session.commit()
+
+        flash(
+            "فیلد غیرفعال شد. اطلاعات قبلی آن حفظ شده است.",
+            "success"
+        )
+
+    return redirect(
+        url_for(
+            "Business_Manager.customer_fields_page",
+            admin_id=admin.id
+        )
+    )
+
+
+# =========================================
+# Restore Customer Field
+# =========================================
+
+@app.route(
+    "/Business_Manager/admin/customer-fields/<int:field_id>/restore",
+    methods=["POST"]
+)
+def restore_customer_field(field_id):
+
+    admin = get_current_admin()
+
+    if admin is None:
+        flash("اجازه دسترسی ندارید.", "error")
+        return redirect(
+            url_for("Business_Manager.Business_admin_login")
+        )
+
+    field = CustomerField.query.filter_by(
+        id=field_id,
+        business_admin_id=admin.id
+    ).first()
+
+    if field is None:
+        flash("فیلد پیدا نشد.", "error")
+
+    else:
+
+        field.is_active = True
+
+        db.session.commit()
+
+        flash("فیلد دوباره فعال شد.", "success")
+
+    return redirect(
+        url_for(
+            "Business_Manager.customer_fields_page",
+            admin_id=admin.id
+        )
+    )
+@app.route("/Business_Manager/admin/<int:admin_id>/customers")
+def customers_page(admin_id):
+    admin = get_current_admin()
+
+    if admin is None or admin.id != admin_id:
+        flash("اجازه دسترسی ندارید.", "error")
+        return redirect(url_for("Business_Manager.Business_admin_login"))
+
+    q = request.args.get("q", "").strip()
+
+    query = Customer.query.filter_by(
+        business_admin_id=admin.id
+    )
+
+    if q:
+        query = query.filter(
+            db.or_(
+                Customer.name.ilike(f"%{q}%"),
+                Customer.number.ilike(f"%{q}%")
+            )
+        )
+
+    customers = query.order_by(Customer.id.desc()).all()
+
+    return render_template(
+        "Businessadmin/customers.html",
+        admin=admin,
+        customers=customers,
+        q=q
+    )
+@app.route("/Business_Manager/customer/<int:customer_id>")
+def customer_details(customer_id):
+
+    admin = get_current_admin()
+
+    if admin is None:
+        flash("ابتدا وارد حساب Admin شوید.", "error")
+        return redirect(url_for("Business_Manager.Business_admin_login"))
+
+    customer = Customer.query.filter_by(
+        id=customer_id,
+        business_admin_id=admin.id
+    ).first_or_404()
+
+    # تمام فیلدهای مشتری، حتی فیلدهای غیرفعال
+    fields = CustomerField.query.filter_by(
+        business_admin_id=admin.id
+    ).order_by(CustomerField.position.asc()).all()
+
+    # مقادیر فیلدهای سفارشی
+    values = CustomerFieldValue.query.filter_by(
+        customer_id=customer.id
+    ).all()
+
+    custom_values = {
+        item.field_id: item.value
+        for item in values
+    }
+
+    # تاریخچه نسخه‌ها
+    versions = CustomerVersion.query.filter_by(
+        customer_id=customer.id
+    ).order_by(
+        CustomerVersion.version_number.desc()
+    ).all()
+
+    return render_template(
+        "Businessadmin/customer_details.html",
+        admin=admin,
+        customer=customer,
+        fields=fields,
+        custom_values=custom_values,
+        versions=versions
+    )

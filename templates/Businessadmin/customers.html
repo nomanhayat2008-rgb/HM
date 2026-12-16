@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block header %}
+<title>Customers</title>
+{% endblock %}
+
+{% block body %}
+
+<h1>Customers List</h1>
+
+<form method="GET">
+    <input
+        type="text"
+        name="q"
+        placeholder="Search by name or number"
+        value="{{ q }}"
+    >
+    <button type="submit">Search</button>
+</form>
+
+<hr>
+
+{% if customers %}
+
+<table border="1" cellpadding="10">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Number</th>
+            <th>Price</th>
+            <th>Version</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for customer in customers %}
+        <tr>
+            <td>{{ customer.id }}</td>
+            <td>{{ customer.name }}</td>
+            <td>{{ customer.number }}</td>
+            <td>{{ customer.price }}</td>
+            <td>{{ customer.current_version }}</td>
+            <td>
+                <a href="{{ url_for(
+                'Business_Manager.customer_details',
+                customer_id=customer.id
+                    ) }}">
+                View
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% else %}
+
+<p>No customers found.</p>
+
+{% endif %}
+
+{% endblock %}

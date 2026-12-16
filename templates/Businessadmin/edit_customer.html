@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block header %}
+<title>Edit Customer</title>
+{% endblock %}
+
+{% block body %}
+
+<h1>Edit Customer</h1>
+
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <!-- اطلاعات اصلی -->
+
+    <h2>Basic Information</h2>
+
+    <label>Name</label>
+    <input
+        type="text"
+        name="name"
+        value="{{ customer.name }}"
+        required
+    >
+
+    <br><br>
+
+    <label>Address</label>
+    <input
+        type="text"
+        name="address"
+        value="{{ customer.address }}"
+        required
+    >
+
+    <br><br>
+
+    <label>Number</label>
+    <input
+        type="text"
+        name="number"
+        value="{{ customer.number }}"
+        required
+    >
+
+    <br><br>
+
+    <label>Price</label>
+    <input
+        type="number"
+        name="price"
+        step="0.01"
+        min="0"
+        value="{{ customer.price }}"
+        required
+    >
+
+    <hr>
+
+    <!-- فیلدهای سفارشی -->
+
+    <h2>Custom Fields</h2>
+
+    {% for field in fields %}
+
+        {% set value = custom_values.get(field.id, '') %}
+
+        <div class="custom-field">
+
+            <label>
+                {{ field.name }}
+
+                {% if field.required %}
+                    *
+                {% endif %}
+            </label>
+
+            {% if field.field_type == "textarea" %}
+
+                <textarea
+                    name="custom_{{ field.id }}"
+                    placeholder="{{ field.placeholder or '' }}"
+                    {% if field.required %}required{% endif %}
+                >{{ value }}</textarea>
+
+            {% elif field.field_type == "select" %}
+
+                <select
+                    name="custom_{{ field.id }}"
+                    {% if field.required %}required{% endif %}
+                >
+
+                    <option value="">Select...</option>
+
+                    {% for option in field.options or [] %}
+
+                        <option
+                            value="{{ option }}"
+                            {% if value == option %}selected{% endif %}
+                        >
+                            {{ option }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            {% elif field.field_type == "radio" %}
+
+                {% for option in field.options or [] %}
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="custom_{{ field.id }}"
+                            value="{{ option }}"
+                            {% if value == option %}checked{% endif %}
+                            {% if field.required %}required{% endif %}
+                        >
+                        {{ option }}
+                    </label>
+
+                {% endfor %}
+
+            {% elif field.field_type == "checkbox" %}
+
+                {% set selected = value | from_json if value else [] %}
+
+                {% for option in field.options or [] %}
+
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="custom_{{ field.id }}"
+                            value="{{ option }}"
+                            {% if option in selected %}checked{% endif %}
+                        >
+                        {{ option }}
+                    </label>
+
+                {% endfor %}
+
+            {% else %}
+
+                <input
+                    type="{{ field.field_type }}"
+                    name="custom_{{ field.id }}"
+                    value="{{ value }}"
+                    placeholder="{{ field.placeholder or '' }}"
+                    {% if field.required %}required{% endif %}
+                >
+
+            {% endif %}
+
+        </div>
+
+        <br>
+
+    {% endfor %}
+
+    <hr>
+
+    <button type="submit">
+        Save Changes
+    </button>
+
+</form>
+
+<br>
+
+<a href="{{ url_for(
+    'Business_Manager.customer_details',
+    customer_id=customer.id
+) }}">
+    Cancel
+</a>
+
+{% endblock %}

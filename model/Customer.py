@@ -22,7 +22,11 @@ class Customer(db.Model):
     address = db.Column(db.String(255))
 
     number = db.Column(db.String(50))
-    price = db.Column(db.String(50))
+    price = db.Column(
+    db.Numeric(12, 2),
+    nullable=False,
+    default=0
+    )
 
     current_version = db.Column(
         db.Integer,
